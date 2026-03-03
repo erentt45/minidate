@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>💘 HeartMatch Showcase</title>
+  <style>
+    /* ------------------------------
+       HEARTMATCH - Single File UI
+       ------------------------------ */
+
+    :root{
+      --bg1:#0b0b14;
+      --bg2:#160a1a;
+      --card:#121225cc;
+      --card2:#151533cc;
+      --text:#f6f2ff;
+      --muted:#cbb9ffcc;
+      --pink:#ff4fd8;
+      --purple:#8b5cf6;
+      --cyan:#22d3ee;
+      --gold:#ffd166;
+      --green:#2dd4bf;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius: 22px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(900px 600px at 10% 10%, rgba(255,79,216,.25), transparent 55%),
+        radial-gradient(900px 600px at 90% 20%, rgba(34,211,238,.18), transparent 55%),
+        radial-gradient(900px 600px at 60% 90%, rgba(139,92,246,.22), transparent 55%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* floating hearts */
+    .hearts{
+      position:fixed; inset:0;
+      pointer-events:none;
+      opacity:.7;
+      filter: blur(.2px);
+    }
+    .heart{
+      position:absolute;
+      width:14px; height:14px;
+      transform: rotate(45deg);
+      background: rgba(255,79,216,.35);
+      animation: floatUp linear infinite;
+      border-radius: 4px;
+      box-shadow: 0 0 18px rgba(255,79,216,.2);
+    }
+    .heart:before,.heart:after{
+      content:"";
+      position:absolute;
+      width:14px;height:14px;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .heart:before{ left:-7px; top:0 }
+    .heart:after{ left:0; top:-7px }
+    @keyframes floatUp{
+      from{ transform: translateY(40px) rotate(45deg); opacity:0}
+      10%{opacity:.9}
+      to{ transform: translateY(-120vh) rotate(45deg); opacity:0}
+    }
+
+    header{
+      padding:56px 18px 18px;
+      max-width:1100px;
+      margin:0 auto;
+      position:relative;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 14px;
+      border-radius:999px;
+      background: linear-gradient(90deg, rgba(255,79,216,.20), rgba(34,211,238,.18));
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      backdrop-filter: blur(10px);
+      font-weight:700;
+      letter-spacing:.2px;
+      color: #fff;
+    }
+
+    .title{
+      margin:14px 0 10px;
+      font-size: clamp(32px, 4.5vw, 56px);
+      line-height:1.05;
+      letter-spacing:-.8px;
+      font-weight:900;
+      text-shadow: 0 18px 60px rgba(0,0,0,.35);
+    }
+    .title span{
+      background: linear-gradient(90deg, var(--pink), var(--purple), var(--cyan));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .subtitle{
+      margin:0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height:1.6;
+    }
+
+    .topbar{
+      margin-top:22px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .search{
+      flex: 1 1 320px;
+      display:flex;
+      gap:10px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(18,18,37,.45);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 60px rgba(0,0,0,.25);
+      min-width: 260px;
+    }
+    .search input{
+      width:100%;
+      border:0;
+      outline:0;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .search .icon{
+      width:22px; height:22px;
+      display:grid; place-items:center;
+      border-radius:10px;
+      background: linear-gradient(90deg, rgba(255,79,216,.25), rgba(34,211,238,.25));
+      border:1px solid rgba(255,255,255,.10);
+      flex: 0 0 auto;
+    }
+
+    .btns{
+      display:flex;
+      gap:10px;
+      flex: 0 0 auto;
+      flex-wrap:wrap;
+    }
+    .btn{
+      border:0;
+      cursor:pointer;
+      padding: 12px 14px;
+      border-radius: 16px;
+      color:#0b0610;
+      font-weight: 900;
+      letter-spacing:.2px;
+      box-shadow: var(--shadow);
+      background: linear-gradient(90deg, var(--gold), #ff7aa8);
+      transition: transform .12s ease, filter .12s ease;
+      user-select:none;
+    }
+    .btn:hover{ transform: translateY(-1px); filter: brightness(1.02); }
+    .btn:active{ transform: translateY(1px); }
+
+    .btn.secondary{
+      color: var(--text);
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 18px 60px rgba(0,0,0,.25);
+      backdrop-filter: blur(10px);
+    }
+
+    main{
+      max-width:1100px;
+      margin: 14px auto 70px;
+      padding: 0 18px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .card{
+      grid-column: span 6;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      overflow:hidden;
+      box-shadow: var(--shadow);
+      position:relative;
+      isolation:isolate;
+      backdrop-filter: blur(10px);
+      transform: translateZ(0);
+    }
+
+    .card::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(400px 240px at 20% 20%, rgba(255,79,216,.28), transparent 60%),
+        radial-gradient(400px 240px at 90% 20%, rgba(34,211,238,.22), transparent 60%),
+        radial-gradient(400px 240px at 60% 90%, rgba(139,92,246,.24), transparent 60%);
+      z-index:-1;
+      filter:saturate(1.1);
+    }
+
+    .heroPhoto{
+      height: 260px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .heroPhoto img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      transform: scale(1.03);
+      transition: transform .4s ease;
+      filter: contrast(1.05) saturate(1.15);
+    }
+    .card:hover .heroPhoto img{ transform: scale(1.08); }
+
+    .glass{
+      position:absolute;
+      left:14px; right:14px; bottom:14px;
+      padding: 12px 12px;
+      border-radius: 18px;
+      background: rgba(10,10,18,.55);
+      border: 1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(10px);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+
+    .name{
+      font-size: 18px;
+      font-weight: 950;
+      letter-spacing: .2px;
+      margin:0;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .pill{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text);
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      white-space:nowrap;
+    }
+
+    .content{
+      padding: 16px 16px 18px;
+    }
+
+    .meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom: 12px;
+    }
+
+    .tag{
+      font-size: 12px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+    }
+
+    .tag strong{
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .about{
+      margin:0;
+      color: rgba(246,242,255,.88);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      margin-top: 14px;
+    }
+
+    .chip{
+      flex:1;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      font-weight: 900;
+      cursor:pointer;
+      transition: transform .12s ease, background .12s ease;
+      user-select:none;
+    }
+    .chip:hover{ transform: translateY(-1px); background: rgba(255,255,255,.08); }
+    .chip:active{ transform: translateY(1px); }
+    .chip.like{
+      background: linear-gradient(90deg, rgba(255,79,216,.28), rgba(139,92,246,.22));
+      border-color: rgba(255,79,216,.28);
+    }
+
+    footer{
+      max-width:1100px;
+      margin:0 auto;
+      padding: 0 18px 40px;
+      color: rgba(203,185,255,.7);
+      font-size: 13px;
+      line-height:1.6;
+    }
+
+    .note{
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border:1px dashed rgba(255,255,255,.18);
+      background: rgba(18,18,37,.35);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px){
+      .card{ grid-column: span 12; }
+      .heroPhoto{ height: 260px; }
+      .btns{ width:100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- floating hearts layer -->
+  <div class="hearts" aria-hidden="true">
+    <!-- 18 hearts (positions + durations) -->
+    <div class="heart" style="left:6%;  bottom:-40px; animation-duration: 10s; animation-delay: 0s;"></div>
+    <div class="heart" style="left:14%; bottom:-60px; animation-duration: 12s; animation-delay: 1s; background: rgba(34,211,238,.28);"></div>
+    <div class="heart" style="left:22%; bottom:-30px; animation-duration: 9s;  animation-delay: 2s; background: rgba(139,92,246,.26);"></div>
+    <div class="heart" style="left:30%; bottom:-70px; animation-duration: 13s; animation-delay: .5s;"></div>
+    <div class="heart" style="left:38%; bottom:-45px; animation-duration: 11s; animation-delay: 3s; background: rgba(255,209,102,.25);"></div>
+    <div class="heart" style="left:46%; bottom:-80px; animation-duration: 14s; animation-delay: 2.2s;"></div>
+    <div class="heart" style="left:54%; bottom:-55px; animation-duration: 10.5s; animation-delay: 1.6s; background: rgba(45,212,191,.24);"></div>
+    <div class="heart" style="left:62%; bottom:-35px; animation-duration: 9.5s; animation-delay: 2.8s;"></div>
+    <div class="heart" style="left:70%; bottom:-75px; animation-duration: 12.5s; animation-delay: .9s; background: rgba(255,79,216,.30);"></div>
+    <div class="heart" style="left:78%; bottom:-50px; animation-duration: 11.5s; animation-delay: 3.4s; background: rgba(34,211,238,.22);"></div>
+    <div class="heart" style="left:86%; bottom:-65px; animation-duration: 13.5s; animation-delay: 1.1s; background: rgba(139,92,246,.22);"></div>
+    <div class="heart" style="left:94%; bottom:-40px; animation-duration: 10.2s; animation-delay: 2.4s;"></div>
+
+    <div class="heart" style="left:10%; bottom:-90px; animation-duration: 16s; animation-delay: 0.7s; background: rgba(255,79,216,.18);"></div>
+    <div class="heart" style="left:27%; bottom:-110px; animation-duration: 18s; animation-delay: 1.8s; background: rgba(34,211,238,.16);"></div>
+    <div class="heart" style="left:44%; bottom:-105px; animation-duration: 17s; animation-delay: 2.9s; background: rgba(139,92,246,.16);"></div>
+    <div class="heart" style="left:59%; bottom:-95px; animation-duration: 19s; animation-delay: 0.2s; background: rgba(255,209,102,.14);"></div>
+    <div class="heart" style="left:73%; bottom:-115px; animation-duration: 20s; animation-delay: 1.2s; background: rgba(45,212,191,.14);"></div>
+    <div class="heart" style="left:89%; bottom:-100px; animation-duration: 15s; animation-delay: 2.1s; background: rgba(255,79,216,.16);"></div>
+  </div>
+
+  <header>
+    <div class="badge">💘 Kalpkalbekarşı • 4 Kişilik Özel Vitrin</div>
+    <h1 class="title">Arkadaşlarıma <span>Mini Dating</span> Ayarlıyorum</h1>
+    <p class="subtitle">
+          </p>
+
+    <div class="topbar">
+      <div class="search">
+        <div class="icon">🔎</div>
+        <input id="searchInput" type="text" placeholder="İsim / şehir / ilgi alanı ara… (örn: Ankara, müzik, spor)" />
+      </div>
+      <div class="btns">
+        <button class="btn" id="surpriseBtn">✨ Sürpriz Eşleşme</button>
+        <button class="btn secondary" id="resetBtn">🧼 Filtreyi Sıfırla</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid" id="grid">
+
+      <!-- CARD 1 -->
+      <article class="card person" data-name="Yakup" data-city="Kastamonu" data-tags="müzik Futbol Masa tenisi">
+        <div class="heroPhoto">
+          <!-- Fotoğraf yolu: img/1.jpg -->
+          <img src="img/1.jpg" alt="Yakup Profil fotoğrafı" />
+          <div class="glass">
+            <p class="name">Yakup <span style="opacity:.8">💞</span></p>
+            <span class="pill">📍Kastamonu • 20</span>
+          </div>
+        </div>
+        <div class="content">
+          <div class="meta">
+            <span class="tag"><strong>Vibe:</strong> Romantik & Enerjik</span>
+            <span class="tag"><strong>İlgi:</strong> Müzik • Futbol •Masa Tenisi</span>
+            <span class="tag"><strong>Arıyor:</strong> Tatlı sohbet</span>
+          </div>
+          <p class="about">
+            “Gün batımı, güzel bir playlist ve iyi bir kahve… Bence aşkın başlangıç formülü bu.”
+            Eğlenceli, pozitif, minik sürprizleri sever.
+          </p>
+
+          <div class="actions">
+            <button class="chip like" onclick="like(this)">💖 Beğen</button>
+            <button class="chip" onclick="wink('Yakup')">😉 Göz Kırp</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 2 -->
+      <article class="card person" data-name="Mert" data-city="Kastamonu" data-tags="spor Bilgisayar">
+        <div class="heroPhoto">
+          <img src="img/2.jpg" alt="Mert profil fotoğrafı" />
+          <div class="glass">
+            <p class="name">Mert <span style="opacity:.8">💫</span></p>
+            <span class="pill">📍 Kastamonu • 19</span>
+          </div>
+        </div>
+        <div class="content">
+          <div class="meta">
+            <span class="tag"><strong>Vibe:</strong> Cool & Güvenilir</span>
+            <span class="tag"><strong>İlgi:</strong> Spor • Bilgisayar • Yolculuk</span>
+            <span class="tag"><strong>Arıyor:</strong> Ciddi vibe</span>
+          </div>
+          <p class="about">
+            “Birlikte gülebildiğimiz her şey, benim için uyum demek.”
+            Planlı ama spontane kaçamaklara da “evet” diyebilir.
+          </p>
+
+          <div class="actions">
+            <button class="chip like" onclick="like(this)">💖 Beğen</button>
+            <button class="chip" onclick="wink('Mert')">😉 Göz Kırp</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 3 -->
+      <article class="card person" data-name="Hasan" data-city="Batman" data-tags="kitap Fenerbahçe yürüyüş">
+        <div class="heroPhoto">
+          <img src="img/3.jpg" alt="Hasan profil fotoğrafı" />
+          <div class="glass">
+            <p class="name">Hasan <span style="opacity:.8">🌙</span></p>
+            <span class="pill">📍 Batman • 21</span>
+          </div>
+        </div>
+        <div class="content">
+          <div class="meta">
+            <span class="tag"><strong>Vibe:</strong> Zarif & Sakin</span>
+            <span class="tag"><strong>İlgi:</strong> Kitap • Fenerbahçe • Yürüyüş</span>
+            <span class="tag"><strong>Arıyor:</strong> Uyumlu ruh</span>
+          </div>
+          <p class="about">
+            “Bazen en iyi date; uzun bir yürüyüş ve derin bir sohbet.”
+            Minimal yaşamı, güzel detayları ve içtenliği sever.
+          </p>
+
+          <div class="actions">
+            <button class="chip like" onclick="like(this)">💖 Beğen</button>
+            <button class="chip" onclick="wink('Hasan')">😉 Göz Kırp</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 4 -->
+      <article class="card person" data-name="Semih" data-city="Batman" data-tags="oyun teknoloji mizah">
+        <div class="heroPhoto">
+          <img src="img/4.jpg" alt="Semih profil fotoğrafı" />
+          <div class="glass">
+            <p class="name">Semih <span style="opacity:.8">🔥</span></p>
+            <span class="pill">📍 Batman • 20</span>
+          </div>
+        </div>
+        <div class="content">
+          <div class="meta">
+            <span class="tag"><strong>Vibe:</strong> Komik & Zeki</span>
+            <span class="tag"><strong>İlgi:</strong> Oyun • Teknoloji • Mizah</span>
+            <span class="tag"><strong>Arıyor:</strong> Eğlenceli bağ</span>
+          </div>
+          <p class="about">
+            “Gülüyorsak tamamdır. Aşk biraz da ekip işi.”
+            Geek kültürü sever, ama en çok gerçek hayattaki samimiyeti.
+          </p>
+
+          <div class="actions">
+            <button class="chip like" onclick="like(this)">💖 Beğen</button>
+            <button class="chip" onclick="wink('Semih')">😉 Göz Kırp</button>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <div class="note" id="toast" style="display:none;"></div>
+  </main>
+
+  <footer>
+    <div class="note">
+      <strong>Nasıl kullanılır?</strong><br/>
+          </div>
+  </footer>
+
+  <script>
+    // Minimal interactivity: like / wink / search / surprise
+    const toast = document.getElementById("toast");
+    const searchInput = document.getElementById("searchInput");
+    const cards = [...document.querySelectorAll(".person")];
+
+    function showToast(msg){
+      toast.textContent = msg;
+      toast.style.display = "block";
+      toast.style.opacity = "0";
+      toast.style.transform = "translateY(8px)";
+      requestAnimationFrame(() => {
+        toast.style.transition = "opacity .25s ease, transform .25s ease";
+        toast.style.opacity = "1";
+        toast.style.transform = "translateY(0)";
+      });
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(()=> toast.style.display="none", 220);
+      }, 1800);
+    }
+
+    function like(btn){
+      const card = btn.closest(".person");
+      const name = card.dataset.name;
+      btn.textContent = "✅ Beğenildi";
+      btn.disabled = true;
+      btn.style.opacity = ".9";
+      showToast("💖 " + name + " için beğeni gönderildi!");
+    }
+
+    function wink(name){
+      showToast("😉 " + name + " ile göz göze geldin. Şans bugün sende!");
+    }
+
+    function normalize(s){
+      return (s || "").toLowerCase().trim();
+    }
+
+    function applyFilter(q){
+      const query = normalize(q);
+      cards.forEach(card => {
+        const hay = normalize(card.dataset.name + " " + card.dataset.city + " " + card.dataset.tags);
+        card.style.display = hay.includes(query) ? "" : "none";
+      });
+    }
+
+    searchInput.addEventListener("input", (e) => applyFilter(e.target.value));
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      searchInput.value = "";
+      applyFilter("");
+      showToast("🧼 Filtre sıfırlandı.");
+    });
+
+    document.getElementById("surpriseBtn").addEventListener("click", () => {
+      const visible = cards.filter(c => c.style.display !== "none");
+      const pick = visible[Math.floor(Math.random() * visible.length)];
+      if(!pick){
+        showToast("😅 Görünür profil kalmadı. Filtreyi sıfırla!");
+        return;
+      }
+      pick.scrollIntoView({behavior:"smooth", block:"center"});
+      pick.animate(
+        [{transform:"scale(1)"},{transform:"scale(1.03)"},{transform:"scale(1)"}],
+        {duration:550, easing:"ease-out"}
+      );
+      showToast("✨ Sürpriz eşleşme: " + pick.dataset.name);
+    });
+  </script>
+</body>
+</html>
